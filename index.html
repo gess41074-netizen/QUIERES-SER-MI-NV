@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mi Carta Para Ti - 1 de Enero 2027</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <style>
     :root {
       --bg-1: #090b1a;
@@ -277,6 +276,9 @@
   <canvas id="fx"></canvas>
   <div class="floating-hearts" id="hearts"></div>
 
+  <!-- Archivo de música: sube stand-by-me.mp3 en la misma carpeta que index.html -->
+  <audio id="bgMusic" src="./stand-by-me.mp3" loop preload="metadata"></audio>
+
   <section class="envelope-screen" id="envelopeScreen">
     <div class="envelope" id="openEnvelope" role="button" tabindex="0" aria-label="Abrir carta">
       <div class="seal">❤️</div>
@@ -325,10 +327,35 @@ Te amo muchísimo, nunca te voy a dejar de amar y quiero que estés siempre en m
   <script>
     const envelopeScreen = document.getElementById("envelopeScreen");
     const mainCard = document.getElementById("mainCard");
+    const bgMusic = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+
+    const toggleMusic = async () => {
+      try {
+        if (bgMusic.paused) {
+          await bgMusic.play();
+          musicBtn.textContent = "❚❚ Pausar";
+        } else {
+          bgMusic.pause();
+          musicBtn.textContent = "♪ Música";
+        }
+      } catch (err) {
+        musicBtn.textContent = "Sube stand-by-me.mp3";
+      }
+    };
+
+    musicBtn.addEventListener("click", toggleMusic);
+
     const openEnvelope = () => {
       envelopeScreen.style.display = "none";
       mainCard.classList.add("active");
       launchBurst(window.innerWidth / 2, window.innerHeight / 3, 45);
+      // Intenta iniciar la música al abrir el sobre
+      if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+          musicBtn.textContent = "❚❚ Pausar";
+        }).catch(() => {});
+      }
     };
     document.getElementById("openEnvelope").addEventListener("click", openEnvelope);
     document.getElementById("openBtn").addEventListener("click", openEnvelope);
@@ -372,37 +399,6 @@ Te amo muchísimo, nunca te voy a dejar de amar y quiero que estés siempre en m
             60
           );
         }, i * 220);
-      }
-    });
-
-    let musicPlaying = false;
-    const musicBtn = document.getElementById("musicBtn");
-    musicBtn.addEventListener("click", async () => {
-      if (typeof Tone === "undefined") return;
-      await Tone.start();
-      if (!musicPlaying) {
-        const synth = new Tone.PolySynth(Tone.Synth, {
-          envelope: { attack: 0.2, release: 1.5 }
-        }).toDestination();
-        synth.volume.value = -14;
-        const chords = [
-          ["C4", "E4", "G4", "B4"],
-          ["A3", "C4", "E4", "G4"],
-          ["F3", "A3", "C4", "E4"],
-          ["G3", "B3", "D4", "F4"]
-        ];
-        let idx = 0;
-        new Tone.Loop((time) => {
-          synth.triggerAttackRelease(chords[idx % chords.length], "1n", time);
-          idx++;
-        }, "1n").start(0);
-        Tone.Transport.start();
-        musicPlaying = true;
-        musicBtn.textContent = "❚❚ Pausar";
-      } else {
-        Tone.Transport.pause();
-        musicPlaying = false;
-        musicBtn.textContent = "♪ Música";
       }
     });
 
