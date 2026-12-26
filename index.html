@@ -276,8 +276,7 @@
   <canvas id="fx"></canvas>
   <div class="floating-hearts" id="hearts"></div>
 
-  <!-- Archivo de música: sube stand-by-me.mp3 en la misma carpeta que index.html -->
-  <audio id="bgMusic" src="./stand-by-me.mp3" loop preload="metadata"></audio>
+  <audio id="bgMusic" loop preload="metadata"></audio>
 
   <section class="envelope-screen" id="envelopeScreen">
     <div class="envelope" id="openEnvelope" role="button" tabindex="0" aria-label="Abrir carta">
@@ -325,10 +324,34 @@ Te amo muchísimo, nunca te voy a dejar de amar y quiero que estés siempre en m
   </main>
 
   <script>
+    const AUDIO_CANDIDATES = [
+      "Ben E. King — Stand By Me.mp3",
+      "Ben E. King - Stand By Me.mp3",
+      "stand-by-me.mp3"
+    ];
+
     const envelopeScreen = document.getElementById("envelopeScreen");
     const mainCard = document.getElementById("mainCard");
     const bgMusic = document.getElementById("bgMusic");
     const musicBtn = document.getElementById("musicBtn");
+    let candidateIndex = 0;
+
+    function setAudioSource(index) {
+      const fileName = AUDIO_CANDIDATES[index];
+      bgMusic.src = "./" + encodeURIComponent(fileName);
+      bgMusic.load();
+    }
+
+    setAudioSource(candidateIndex);
+
+    bgMusic.addEventListener("error", () => {
+      if (candidateIndex + 1 < AUDIO_CANDIDATES.length) {
+        candidateIndex += 1;
+        setAudioSource(candidateIndex);
+      } else {
+        musicBtn.textContent = "Revisa audio";
+      }
+    });
 
     const toggleMusic = async () => {
       try {
@@ -340,7 +363,7 @@ Te amo muchísimo, nunca te voy a dejar de amar y quiero que estés siempre en m
           musicBtn.textContent = "♪ Música";
         }
       } catch (err) {
-        musicBtn.textContent = "Sube stand-by-me.mp3";
+        musicBtn.textContent = "Toca de nuevo";
       }
     };
 
@@ -350,7 +373,6 @@ Te amo muchísimo, nunca te voy a dejar de amar y quiero que estés siempre en m
       envelopeScreen.style.display = "none";
       mainCard.classList.add("active");
       launchBurst(window.innerWidth / 2, window.innerHeight / 3, 45);
-      // Intenta iniciar la música al abrir el sobre
       if (bgMusic.paused) {
         bgMusic.play().then(() => {
           musicBtn.textContent = "❚❚ Pausar";
